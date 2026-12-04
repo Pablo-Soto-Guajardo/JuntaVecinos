@@ -14,7 +14,7 @@ import cl.duoc.juntazaror.data.model.TipoMovimiento
  */
 class Converters {
     @TypeConverter fun rolATexto(valor: Rol): String = valor.name
-    @TypeConverter fun textoARol(valor: String): Rol = Rol.valueOf(valor)
+    @TypeConverter fun textoARol(valor: String): Rol = Rol.desdeTexto(valor)
 
     @TypeConverter fun dependenciaATexto(valor: Dependencia): String = valor.name
     @TypeConverter fun textoADependencia(valor: String): Dependencia = Dependencia.valueOf(valor)

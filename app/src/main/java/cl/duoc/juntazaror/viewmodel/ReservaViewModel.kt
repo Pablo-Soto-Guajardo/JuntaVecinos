@@ -11,7 +11,6 @@ import cl.duoc.juntazaror.data.model.EstadoReserva
 import cl.duoc.juntazaror.data.model.Reserva
 import cl.duoc.juntazaror.data.model.ReservaErrores
 import cl.duoc.juntazaror.data.model.ReservaFormState
-import cl.duoc.juntazaror.data.model.Rol
 import cl.duoc.juntazaror.data.model.Usuario
 import cl.duoc.juntazaror.data.remote.ErroresApi
 import cl.duoc.juntazaror.data.repository.ReservaRepository
@@ -110,7 +109,7 @@ class ReservaViewModel(application: Application) : AndroidViewModel(application)
 
         val segunRol = when {
             usuarioActual == null -> emptyList()
-            usuarioActual.rol == Rol.VECINO -> todas.filter { it.usuarioId == usuarioActual.id }
+            usuarioActual.rol.veSoloSusReservas -> todas.filter { it.usuarioId == usuarioActual.id }
             else -> todas
         }
         val filtroActual = _filtro.value
@@ -256,9 +255,9 @@ class ReservaViewModel(application: Application) : AndroidViewModel(application)
 
     // ======================= ACCIONES SOBRE RESERVAS =======================
 
-    /** Solo la Directiva puede confirmar o rechazar. */
+    /** Solo los roles con privilegio de gestionar reservas (Directiva) pueden confirmar o rechazar. */
     fun cambiarEstado(reserva: Reserva, nuevoEstado: EstadoReserva) {
-        if (_usuario.value?.rol != Rol.DIRECTIVA) return
+        if (_usuario.value?.rol?.puedeGestionarReservas != true) return
         viewModelScope.launch {
             try {
                 reservaRepository.cambiarEstado(reserva, nuevoEstado, sesionRepository.obtenerAuthHeader())

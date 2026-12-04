@@ -23,7 +23,7 @@ fun UsuarioDto.aUsuario(fotoUri: String? = null): Usuario = Usuario(
     correo = correo,
     telefono = telefono,
     direccion = direccion,
-    rol = Rol.valueOf(rol),
+    rol = Rol.desdeTexto(rol),
     fotoUri = fotoUri
 )
 

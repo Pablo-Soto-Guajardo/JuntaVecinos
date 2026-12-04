@@ -10,6 +10,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.EventBusy
 import androidx.compose.material.icons.filled.AttachMoney
 import androidx.compose.material.icons.filled.EventAvailable
+import androidx.compose.material.icons.filled.ManageAccounts
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.PieChart
 import androidx.compose.material3.Card
@@ -42,7 +43,7 @@ fun TarjetaBienvenida(nombre: String, rol: Rol, pendientes: Int, onVerReservas: 
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        AnimatedVisibility(visible = rol == Rol.DIRECTIVA && pendientes > 0) {
+        AnimatedVisibility(visible = rol.puedeGestionarReservas && pendientes > 0) {
             Card(
                 onClick = onVerReservas,
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer),
@@ -67,10 +68,14 @@ fun TarjetaBienvenida(nombre: String, rol: Rol, pendientes: Int, onVerReservas: 
 fun AccesosRapidos(rol: Rol, acciones: AccionesInicio) {
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
         AccesoRapido("Solicitar arriendo", Icons.Filled.EventAvailable, acciones.onNuevaReserva, Modifier.weight(1f))
-        if (rol == Rol.VECINO) {
-            AccesoRapido("Ver finanzas", Icons.Filled.PieChart, acciones.onVerFinanzas, Modifier.weight(1f))
-        } else {
-            AccesoRapido("Registrar movimiento", Icons.Filled.AttachMoney, acciones.onNuevoMovimiento, Modifier.weight(1f))
+        // Estructura de control: el segundo acceso depende de los privilegios del rol
+        when {
+            rol.puedeRegistrarMovimientos ->
+                AccesoRapido("Registrar movimiento", Icons.Filled.AttachMoney, acciones.onNuevoMovimiento, Modifier.weight(1f))
+            rol.puedeGestionarUsuarios ->
+                AccesoRapido("Gestionar usuarios", Icons.Filled.ManageAccounts, acciones.onGestionarUsuarios, Modifier.weight(1f))
+            else ->
+                AccesoRapido("Ver finanzas", Icons.Filled.PieChart, acciones.onVerFinanzas, Modifier.weight(1f))
         }
     }
 }

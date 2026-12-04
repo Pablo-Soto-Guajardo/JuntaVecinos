@@ -5,13 +5,37 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 
 /**
- * Perfiles de usuario definidos en el caso de la Junta de Vecinos.
- * Cada rol habilita distintas acciones dentro de la app.
+ * Los 4 perfiles de usuario del caso. Cada rol tiene privilegios DISTINTOS:
+ *
+ * | Rol           | Solicitar arriendo | Confirmar/rechazar | Registrar movimientos | Gestionar usuarios |
+ * |---------------|:------------------:|:------------------:|:---------------------:|:------------------:|
+ * | VECINO        |         sí         |         no         |          no           |         no         |
+ * | DIRECTIVA     |         sí         |         sí         |          sí           |         no         |
+ * | TESORERIA     |         sí         |         no         |          sí           |         no         |
+ * | ADMINISTRADOR |         sí         |         no         |          no           |         sí         |
+ *
+ * Los ViewModels y las pantallas preguntan por el privilegio (ej: rol.puedeRegistrarMovimientos)
+ * en vez de comparar nombres de roles: si mañana se agrega otro rol, solo se cambia este archivo.
  */
-enum class Rol(val etiqueta: String) {
-    VECINO("Vecino/a"),                  // Solicita arriendos y consulta finanzas
-    DIRECTIVA("Directiva / Secretaría"), // Verifica disponibilidad y confirma reservas
-    TESORERIA("Tesorería")               // Registra ingresos, gastos y comprobantes
+enum class Rol(
+    val etiqueta: String,
+    val puedeGestionarReservas: Boolean,
+    val puedeRegistrarMovimientos: Boolean,
+    val puedeGestionarUsuarios: Boolean
+) {
+    VECINO("Vecino/a", false, false, false),
+    DIRECTIVA("Directiva / Secretaría", true, true, false),
+    TESORERIA("Tesorería", false, true, false),
+    ADMINISTRADOR("Administrador/a", false, false, true);
+
+    /** Solo el vecino ve únicamente sus propias reservas; los demás roles ven todas. */
+    val veSoloSusReservas: Boolean get() = this == VECINO
+
+    companion object {
+        /** Convierte el texto que manda el servidor; si llega un rol desconocido se trata como VECINO. */
+        fun desdeTexto(texto: String?): Rol =
+            entries.firstOrNull { it.name.equals(texto?.trim(), ignoreCase = true) } ?: VECINO
+    }
 }
 
 /**

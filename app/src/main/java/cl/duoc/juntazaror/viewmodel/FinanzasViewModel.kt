@@ -11,7 +11,6 @@ import cl.duoc.juntazaror.data.model.Movimiento
 import cl.duoc.juntazaror.data.model.MovimientoErrores
 import cl.duoc.juntazaror.data.model.MovimientoFormState
 import cl.duoc.juntazaror.data.model.ResumenFinanciero
-import cl.duoc.juntazaror.data.model.Rol
 import cl.duoc.juntazaror.data.model.TipoMovimiento
 import cl.duoc.juntazaror.data.model.Usuario
 import cl.duoc.juntazaror.data.remote.ErroresApi
@@ -85,7 +84,7 @@ class FinanzasViewModel(application: Application) : AndroidViewModel(application
             val id = sesionRepository.obtenerUsuarioId()
             val usuarioActual = if (id != null) usuarioRepository.obtenerPorId(id) else null
             _usuario.value = usuarioActual
-            _puedeRegistrar.value = usuarioActual != null && usuarioActual.rol != Rol.VECINO
+            _puedeRegistrar.value = usuarioActual?.rol?.puedeRegistrarMovimientos == true
 
             mostrarLista(movimientoRepository.obtenerLocales())
             try {
@@ -191,7 +190,7 @@ class FinanzasViewModel(application: Application) : AndroidViewModel(application
 
     fun guardarMovimiento(onExito: () -> Unit) {
         val usuarioActual = _usuario.value ?: return
-        if (usuarioActual.rol == Rol.VECINO) return // Un vecino no puede registrar
+        if (!usuarioActual.rol.puedeRegistrarMovimientos) return // Vecino y Administrador no registran
 
         val f = _form.value
         val errores = MovimientoErrores(

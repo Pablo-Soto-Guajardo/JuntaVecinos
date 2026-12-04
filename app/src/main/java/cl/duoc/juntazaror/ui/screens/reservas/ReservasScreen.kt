@@ -58,7 +58,7 @@ fun ReservasScreen(reservaViewModel: ReservaViewModel, mainViewModel: MainViewMo
     val aviso by reservaViewModel.aviso.collectAsState()
 
     val esVecino = usuario?.rol == Rol.VECINO
-    val esDirectiva = usuario?.rol == Rol.DIRECTIVA
+    val esDirectiva = usuario?.rol?.puedeGestionarReservas == true
 
     // Reserva sobre la que se pide confirmación antes de una acción destructiva
     var reservaARechazar by remember { mutableStateOf<Reserva?>(null) }
