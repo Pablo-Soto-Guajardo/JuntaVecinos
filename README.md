@@ -91,10 +91,12 @@ app/src/main/java/cl/duoc/juntazaror/
 │   └── repository/            → UsuarioRepository, ReservaRepository, MovimientoRepository,
 │                                DependenciaRepository, SesionRepository, ClimaRepository
 ├── viewmodel/                 → MainViewModel (navegación), AuthViewModel, ReservaViewModel,
-│                                FinanzasViewModel, PerfilViewModel, DependenciaViewModel
+│                                FinanzasViewModel, PerfilViewModel, DependenciaViewModel,
+│                                ClimaViewModel (API externa), GestionUsuariosViewModel (administrador)
 ├── navigation/                → Screen (rutas), NavigationEvent, AppNavigation (NavHost)
 ├── ui/
-│   ├── screens/               → Pantallas (login, registro, inicio/, reservas/, finanzas/, perfil)
+│   ├── screens/               → Pantallas (login, registro, recuperar clave, inicio/, reservas/,
+│   │                            finanzas/, perfil, gestión de usuarios)
 │   ├── components/            → Componentes reutilizables (CampoTextoValidado, SelectorDesplegable,
 │   │                            CampoFecha, BotonCarga, ImagenInteligente, BotonesImagen, tarjetas…)
 │   ├── theme/                 → Colores, tipografía y tema Material 3
@@ -104,7 +106,7 @@ app/src/main/java/cl/duoc/juntazaror/
 app/src/test/        → Pruebas unitarias (Kotest + MockK)
 app/src/androidTest/ → Pruebas de interfaz (Compose + JUnit)
 
-backend/             → Microservicios Spring Boot (ver sección 7)
+backend/             → Microservicios Spring Boot (ver sección 8)
 ├── api-gateway/     → Puerto 9090. Único punto de entrada de la app. Valida el token JWT.
 ├── ms-admin/        → Puerto 9091. Usuarios, roles, login y registro (genera el JWT).
 ├── ms-reservas/     → Puerto 9092. Reservas y disponibilidad de dependencias.
@@ -240,9 +242,21 @@ También se puede generar con `gradlew assembleRelease`, porque `build.gradle.kt
 ## 12. Trabajo colaborativo
 
 - **GitHub:** cada integrante sube sus commits desde su propia cuenta. El historial (`git log`) y la pestaña *Insights → Contributors* muestran los aportes de cada uno.
-- **Trello:** tablero con las tareas del proyecto (Por hacer / En progreso / Hecho), asignadas a cada integrante.
+- **Trello:** tablero con las tareas del proyecto (Por hacer / En progreso / Hecho), cada tarjeta asignada a su responsable y con el enlace al commit que la resolvió: https://trello.com/b/JevMd1Jg/juntavecinos-grupo-7
 
-| Integrante | Aportes principales |
+| Etapa | Pablo Soto | Maximiliano Mondaca |
+|---|---|---|
+| Evaluaciones parciales (commits 1 a 10) | Configuración Gradle, capa remota (Retrofit), repositorios, tema y componentes, api-gateway y ms-admin con JWT, pruebas unitarias | Modelos, Room y DataStore, utilidades y validaciones, ViewModels y navegación, pantallas, ms-reservas y ms-finanzas, pruebas de interfaz, README |
+| Entrega final EFT (6 commits) | API externa Open-Meteo, rol Administrador y 4 roles, recuperación de contraseña y permisos en ms-admin, pantallas de recuperación y gestión de usuarios, nuevas pruebas unitarias, firma del APK y README final | – |
+
+### Commits de la entrega final (subidos por Pablo Soto)
+
+| # | Commit |
 |---|---|
-| Pablo Soto | Configuración Gradle, capa remota (Retrofit), repositorios, tema y componentes, api-gateway y ms-admin con JWT, pruebas unitarias. EFT: API externa del clima (Open-Meteo), recuperación de contraseña y permisos de administrador en ms-admin, nuevas pruebas unitarias y APK firmado |
-| Maximiliano Mondaca | Modelos, Room y DataStore, utilidades y validaciones, ViewModels y navegación, pantallas, ms-reservas y ms-finanzas, pruebas de interfaz. EFT: rol Administrador en la app, pantallas de recuperación de contraseña y de gestión de usuarios, README |
+| 1 | API externa Open-Meteo: Retrofit, repositorio, ViewModel y tarjetas del clima |
+| 2 | Rol Administrador: 4 roles con privilegios diferenciados en la app |
+| 3 | ms-admin: recuperacion de contrasena, permisos de administrador y pruebas |
+| 4 | Pantallas de recuperar contrasena y gestion de usuarios |
+| 5 | Pruebas unitarias de la EFT y firma del APK con .jks |
+| 6 | README de la entrega final: API externa, endpoints, roles y APK firmado |
+| 7 | APK firmado v2.0 y README con el tablero de Trello |
