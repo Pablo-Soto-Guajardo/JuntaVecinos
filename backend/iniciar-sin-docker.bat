@@ -27,10 +27,10 @@ start "ms-finanzas" "%JAVA%" -jar ms-finanzas\target\ms-finanzas-0.0.1-SNAPSHOT.
 
 echo Iniciando api-gateway (9090)...
 start "api-gateway" "%JAVA%" -jar api-gateway\target\api-gateway-0.0.1-SNAPSHOT.jar ^
-  --spring.cloud.gateway.routes[0].uri=http://localhost:9091 ^
-  --spring.cloud.gateway.routes[1].uri=http://localhost:9091 ^
-  --spring.cloud.gateway.routes[2].uri=http://localhost:9092 ^
-  --spring.cloud.gateway.routes[3].uri=http://localhost:9093
+  "--spring.cloud.gateway.routes[0].id=ms-admin-auth" "--spring.cloud.gateway.routes[0].uri=http://localhost:9091" "--spring.cloud.gateway.routes[0].predicates[0]=Path=/auth/**" ^
+  "--spring.cloud.gateway.routes[1].id=ms-admin-usuarios" "--spring.cloud.gateway.routes[1].uri=http://localhost:9091" "--spring.cloud.gateway.routes[1].predicates[0]=Path=/usuarios/**" ^
+  "--spring.cloud.gateway.routes[2].id=ms-reservas" "--spring.cloud.gateway.routes[2].uri=http://localhost:9092" "--spring.cloud.gateway.routes[2].predicates[0]=Path=/reservas/**" ^
+  "--spring.cloud.gateway.routes[3].id=ms-finanzas" "--spring.cloud.gateway.routes[3].uri=http://localhost:9093" "--spring.cloud.gateway.routes[3].predicates[0]=Path=/movimientos/**"
 
 echo.
 echo Listo. Espera 1 minuto y abre http://localhost:9090/reservas/dependencias

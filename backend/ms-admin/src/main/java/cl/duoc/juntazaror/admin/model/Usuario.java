@@ -12,7 +12,7 @@ import lombok.NoArgsConstructor;
 
 /**
  * Tabla "usuario". La clave NUNCA se guarda en texto plano: se guarda su hash SHA-1.
- * Roles posibles: VECINO, DIRECTIVA, TESORERIA.
+ * Roles posibles: VECINO, DIRECTIVA, TESORERIA, ADMINISTRADOR.
  */
 @Entity
 @Table(name = "usuario")

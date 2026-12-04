@@ -15,8 +15,10 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import cl.duoc.juntazaror.admin.dto.LoginResponse;
+import cl.duoc.juntazaror.admin.dto.RecuperarClaveRequest;
 import cl.duoc.juntazaror.admin.dto.RegistroRequest;
 import cl.duoc.juntazaror.admin.dto.UsuarioDTO;
+import cl.duoc.juntazaror.admin.exception.BadRequestException;
 import cl.duoc.juntazaror.admin.exception.ConflictException;
 import cl.duoc.juntazaror.admin.exception.GlobalExceptionHandler;
 import cl.duoc.juntazaror.admin.service.UsuarioService;
@@ -76,5 +78,27 @@ class AuthControllerTest {
                                 + "\"telefono\":\"911111111\",\"direccion\":\"Los Aromos 120\",\"clave\":\"junta123\"}"))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.message").value("Este correo ya está registrado"));
+    }
+
+    @Test
+    void recuperarClaveCorrecta() throws Exception {
+        mockMvc.perform(post("/auth/recuperar")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"correo\":\"vecino@zaror.cl\",\"rut\":\"11.111.111-1\",\"nuevaClave\":\"nueva123\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("ok"));
+        verify(usuarioService).recuperarClave(any(RecuperarClaveRequest.class));
+    }
+
+    @Test
+    void recuperarClaveConDatosQueNoCoincidenResponde400() throws Exception {
+        doThrow(new BadRequestException("El correo y el RUT no coinciden con ninguna cuenta"))
+                .when(usuarioService).recuperarClave(any(RecuperarClaveRequest.class));
+
+        mockMvc.perform(post("/auth/recuperar")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"correo\":\"vecino@zaror.cl\",\"rut\":\"12.345.678-5\",\"nuevaClave\":\"nueva123\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("El correo y el RUT no coinciden con ninguna cuenta"));
     }
 }

@@ -54,6 +54,22 @@ public class JwtService {
         }
     }
 
+    /** Lee el claim "rol" del token (lo usa el servidor para validar permisos). Null si el token no es válido. */
+    public String getRolFromToken(String token) {
+        if (token == null || token.isBlank()) return null;
+        String jwt = token.startsWith("Bearer ") ? token.substring(7) : token;
+        try {
+            return Jwts.parser()
+                    .verifyWith(key)
+                    .build()
+                    .parseSignedClaims(jwt)
+                    .getPayload()
+                    .get("rol", String.class);
+        } catch (JwtException | IllegalArgumentException e) {
+            return null;
+        }
+    }
+
     public boolean isValid(String token) {
         return getCorreoFromToken(token) != null;
     }

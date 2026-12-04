@@ -15,8 +15,11 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import cl.duoc.juntazaror.admin.dto.ActualizarUsuarioRequest;
 import cl.duoc.juntazaror.admin.dto.LoginResponse;
+import cl.duoc.juntazaror.admin.dto.RecuperarClaveRequest;
 import cl.duoc.juntazaror.admin.dto.RegistroRequest;
+import cl.duoc.juntazaror.admin.exception.BadRequestException;
 import cl.duoc.juntazaror.admin.exception.ConflictException;
+import cl.duoc.juntazaror.admin.exception.ForbiddenException;
 import cl.duoc.juntazaror.admin.exception.ResourceNotFoundException;
 import cl.duoc.juntazaror.admin.model.Usuario;
 import cl.duoc.juntazaror.admin.repository.UsuarioRepository;
@@ -130,5 +133,95 @@ class UsuarioServiceTest {
     void sha1SiempreEntregaElMismoHash() {
         assertEquals(hashService.sha1("junta123"), hashService.sha1("junta123"));
         assertEquals(40, hashService.sha1("junta123").length());
+    }
+
+    // ======================= Recuperación de contraseña =======================
+
+    @Test
+    void recuperarClaveConCorreoYRutCorrectosGuardaNuevoHash() {
+        when(usuarioRepository.findByCorreo("vecino@zaror.cl")).thenReturn(vecina);
+
+        // El RUT se puede escribir sin puntos ni guion
+        usuarioService.recuperarClave(new RecuperarClaveRequest("Vecino@Zaror.cl", "111111111", "nueva123"));
+
+        ArgumentCaptor<Usuario> captor = ArgumentCaptor.forClass(Usuario.class);
+        verify(usuarioRepository).save(captor.capture());
+        assertEquals(hashService.sha1("nueva123"), captor.getValue().getClave());
+    }
+
+    @Test
+    void recuperarClaveConRutQueNoCoincideLanzaError() {
+        when(usuarioRepository.findByCorreo("vecino@zaror.cl")).thenReturn(vecina);
+
+        assertThrows(BadRequestException.class, () -> usuarioService.recuperarClave(
+                new RecuperarClaveRequest("vecino@zaror.cl", "12.345.678-5", "nueva123")));
+        verify(usuarioRepository, never()).save(any(Usuario.class));
+    }
+
+    @Test
+    void recuperarClaveConCorreoInexistenteLanzaError() {
+        when(usuarioRepository.findByCorreo("nadie@zaror.cl")).thenReturn(null);
+
+        assertThrows(BadRequestException.class, () -> usuarioService.recuperarClave(
+                new RecuperarClaveRequest("nadie@zaror.cl", "11.111.111-1", "nueva123")));
+    }
+
+    // ======================= Cambio de rol (solo ADMINISTRADOR) =======================
+
+    @Test
+    void administradorPuedeCambiarElRolDeOtroUsuario() {
+        String tokenAdmin = jwtService.generateToken("admin@zaror.cl", "ADMINISTRADOR");
+        when(usuarioRepository.findById(1L)).thenReturn(Optional.of(vecina));
+        when(usuarioRepository.save(any(Usuario.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        Usuario actualizado = usuarioService.cambiarRol(1L, "tesoreria", "Bearer " + tokenAdmin);
+
+        assertEquals("TESORERIA", actualizado.getRol());
+    }
+
+    @Test
+    void unVecinoNoPuedeCambiarRoles() {
+        String tokenVecino = jwtService.generateToken("vecino@zaror.cl", "VECINO");
+
+        assertThrows(ForbiddenException.class,
+                () -> usuarioService.cambiarRol(1L, "ADMINISTRADOR", "Bearer " + tokenVecino));
+        verify(usuarioRepository, never()).save(any(Usuario.class));
+    }
+
+    @Test
+    void cambiarARolInexistenteLanzaError() {
+        String tokenAdmin = jwtService.generateToken("admin@zaror.cl", "ADMINISTRADOR");
+
+        assertThrows(BadRequestException.class,
+                () -> usuarioService.cambiarRol(1L, "PRESIDENTE", "Bearer " + tokenAdmin));
+    }
+
+    @Test
+    void elAdministradorNoPuedeCambiarSuPropioRol() {
+        Usuario admin = new Usuario(4L, "Andrés Vega", "14.141.414-3", "admin@zaror.cl", "944444444",
+                "Los Jazmines 425", hashService.sha1("junta123"), "ADMINISTRADOR");
+        String tokenAdmin = jwtService.generateToken("admin@zaror.cl", "ADMINISTRADOR");
+        when(usuarioRepository.findById(4L)).thenReturn(Optional.of(admin));
+
+        assertThrows(BadRequestException.class,
+                () -> usuarioService.cambiarRol(4L, "VECINO", "Bearer " + tokenAdmin));
+    }
+
+    @Test
+    void soloElAdministradorPuedeVerLaListaDeUsuarios() {
+        String tokenTesoreria = jwtService.generateToken("tesoreria@zaror.cl", "TESORERIA");
+        String tokenAdmin = jwtService.generateToken("admin@zaror.cl", "ADMINISTRADOR");
+        when(usuarioRepository.findAll()).thenReturn(java.util.List.of(vecina));
+
+        assertThrows(ForbiddenException.class, () -> usuarioService.listarParaAdministrador("Bearer " + tokenTesoreria));
+        assertEquals(1, usuarioService.listarParaAdministrador("Bearer " + tokenAdmin).size());
+    }
+
+    @Test
+    void elTokenGuardaElRolDelUsuario() {
+        String token = jwtService.generateToken("tesoreria@zaror.cl", "TESORERIA");
+
+        assertEquals("TESORERIA", jwtService.getRolFromToken("Bearer " + token));
+        assertNull(jwtService.getRolFromToken("token-falso"));
     }
 }

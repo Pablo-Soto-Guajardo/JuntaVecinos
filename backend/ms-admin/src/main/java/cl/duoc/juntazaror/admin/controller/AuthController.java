@@ -8,6 +8,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import cl.duoc.juntazaror.admin.dto.LoginRequest;
 import cl.duoc.juntazaror.admin.dto.LoginResponse;
+import cl.duoc.juntazaror.admin.dto.MensajeResponse;
+import cl.duoc.juntazaror.admin.dto.RecuperarClaveRequest;
 import cl.duoc.juntazaror.admin.dto.RegistroRequest;
 import cl.duoc.juntazaror.admin.service.UsuarioService;
 import jakarta.validation.Valid;
@@ -33,5 +35,12 @@ public class AuthController {
     @PostMapping("/register")
     public ResponseEntity<LoginResponse> register(@Valid @RequestBody RegistroRequest request) {
         return ResponseEntity.ok(usuarioService.registrar(request));
+    }
+
+    // POST /auth/recuperar  { correo, rut, nuevaClave }  -> 200 o 400 si no coinciden
+    @PostMapping("/recuperar")
+    public ResponseEntity<MensajeResponse> recuperar(@Valid @RequestBody RecuperarClaveRequest request) {
+        usuarioService.recuperarClave(request);
+        return ResponseEntity.ok(new MensajeResponse("ok", "Contraseña actualizada. Ya puedes iniciar sesión."));
     }
 }
