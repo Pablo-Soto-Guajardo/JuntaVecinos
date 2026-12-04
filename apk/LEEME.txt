@@ -1,0 +1,3 @@
+Aquí va el APK firmado: JuntaZaror-v2.0-release.apk
+Se genera en Android Studio con Build > Generate Signed App Bundle or APK > APK,
+usando app/keystore/juntazaror-release.jks (ver README, sección 11).
