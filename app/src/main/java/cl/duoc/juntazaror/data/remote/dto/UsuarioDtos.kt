@@ -41,3 +41,19 @@ data class LoginResponse(
     val mensaje: String? = null,
     val usuario: UsuarioDto? = null
 )
+
+/** JSON que se envía a POST /auth/recuperar */
+data class RecuperarClaveRequest(
+    val correo: String,
+    val rut: String,
+    val nuevaClave: String
+)
+
+/** JSON que se envía a PUT /usuarios/{id}/rol (solo administrador) */
+data class CambiarRolRequest(val rol: String)
+
+/** Respuesta simple con un mensaje (ej: recuperación de contraseña). */
+data class MensajeResponse(
+    val status: String? = null,
+    val mensaje: String? = null
+)

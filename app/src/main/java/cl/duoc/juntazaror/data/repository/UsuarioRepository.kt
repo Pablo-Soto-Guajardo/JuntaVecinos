@@ -1,12 +1,15 @@
 package cl.duoc.juntazaror.data.repository
 
 import cl.duoc.juntazaror.data.local.dao.UsuarioDao
+import cl.duoc.juntazaror.data.model.Rol
 import cl.duoc.juntazaror.data.model.Usuario
 import cl.duoc.juntazaror.data.remote.ApiService
 import cl.duoc.juntazaror.data.remote.RetrofitInstance
 import cl.duoc.juntazaror.data.remote.dto.ActualizarUsuarioRequest
+import cl.duoc.juntazaror.data.remote.dto.CambiarRolRequest
 import cl.duoc.juntazaror.data.remote.dto.LoginRequest
 import cl.duoc.juntazaror.data.remote.dto.LoginResponse
+import cl.duoc.juntazaror.data.remote.dto.RecuperarClaveRequest
 import cl.duoc.juntazaror.data.remote.dto.RegistroRequest
 import cl.duoc.juntazaror.data.remote.dto.aUsuario
 import cl.duoc.juntazaror.utils.Formatos
@@ -81,6 +84,25 @@ class UsuarioRepository(
         usuarioDao.actualizar(actualizado)
         return actualizado
     }
+
+    /**
+     * POST /auth/recuperar. Devuelve el mensaje del servidor.
+     * Si el correo y el RUT no coinciden, el servidor responde 400 y Retrofit lanza HttpException.
+     */
+    suspend fun recuperarClave(correo: String, rut: String, nuevaClave: String): String {
+        val respuesta = api.recuperarClave(
+            RecuperarClaveRequest(correo.trim().lowercase(), Formatos.rut(rut), nuevaClave)
+        )
+        return respuesta.mensaje ?: "Contraseña actualizada"
+    }
+
+    /** GET /usuarios (solo administrador). No se guarda en Room: la lista es solo del servidor. */
+    suspend fun listarUsuarios(token: String): List<Usuario> =
+        api.listarUsuarios(token).map { it.aUsuario() }.sortedBy { it.nombre }
+
+    /** PUT /usuarios/{id}/rol (solo administrador). */
+    suspend fun cambiarRol(usuario: Usuario, nuevoRol: Rol, token: String): Usuario =
+        api.cambiarRol(token, usuario.id, CambiarRolRequest(nuevoRol.name)).aUsuario()
 
     /** La foto de perfil solo se guarda en el teléfono. */
     suspend fun actualizarFoto(usuario: Usuario) = usuarioDao.actualizar(usuario)

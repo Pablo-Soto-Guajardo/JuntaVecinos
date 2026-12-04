@@ -107,3 +107,24 @@ data class PerfilEdicionState(
     val errorGeneral: String? = null,
     val guardando: Boolean = false
 )
+
+/** Formulario "¿Olvidaste tu contraseña?": se verifica la identidad con correo + RUT. */
+data class RecuperarClaveErrores(
+    val correo: String? = null,
+    val rut: String? = null,
+    val clave: String? = null,
+    val confirmarClave: String? = null
+) {
+    fun hayErrores(): Boolean = listOfNotNull(correo, rut, clave, confirmarClave).isNotEmpty()
+}
+
+data class RecuperarClaveUiState(
+    val correo: String = "",
+    val rut: String = "",
+    val clave: String = "",
+    val confirmarClave: String = "",
+    val errores: RecuperarClaveErrores = RecuperarClaveErrores(),
+    val errorGeneral: String? = null,
+    val mensajeExito: String? = null,
+    val cargando: Boolean = false
+)

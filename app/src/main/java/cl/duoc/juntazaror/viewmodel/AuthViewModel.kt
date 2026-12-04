@@ -7,6 +7,8 @@ import cl.duoc.juntazaror.data.local.AppDatabase
 import cl.duoc.juntazaror.data.local.SesionDataStore
 import cl.duoc.juntazaror.data.model.LoginErrores
 import cl.duoc.juntazaror.data.model.LoginUiState
+import cl.duoc.juntazaror.data.model.RecuperarClaveErrores
+import cl.duoc.juntazaror.data.model.RecuperarClaveUiState
 import cl.duoc.juntazaror.data.model.RegistroErrores
 import cl.duoc.juntazaror.data.model.RegistroUiState
 import cl.duoc.juntazaror.data.model.Usuario
@@ -225,6 +227,70 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
 
     fun limpiarRegistro() {
         _registro.value = RegistroUiState()
+    }
+
+    // ======================= RECUPERAR CONTRASEÑA =======================
+    private val _recuperar = MutableStateFlow(RecuperarClaveUiState())
+    val recuperar: StateFlow<RecuperarClaveUiState> = _recuperar
+
+    fun onRecuperarCorreoChange(valor: String) {
+        _recuperar.update {
+            val error = if (it.errores.correo != null) Validaciones.validarCorreo(valor) else null
+            it.copy(correo = valor, errores = it.errores.copy(correo = error), errorGeneral = null)
+        }
+    }
+
+    fun onRecuperarRutChange(valor: String) {
+        val filtrado = valor.filter { it.isDigit() || it == 'k' || it == 'K' || it == '.' || it == '-' }.take(12)
+        _recuperar.update {
+            val error = if (it.errores.rut != null) Validaciones.validarRut(filtrado) else null
+            it.copy(rut = filtrado, errores = it.errores.copy(rut = error), errorGeneral = null)
+        }
+    }
+
+    fun onRecuperarClaveChange(valor: String) {
+        _recuperar.update {
+            val error = if (it.errores.clave != null) Validaciones.validarClave(valor) else null
+            it.copy(clave = valor, errores = it.errores.copy(clave = error))
+        }
+    }
+
+    fun onRecuperarConfirmarChange(valor: String) {
+        _recuperar.update {
+            val error = if (it.errores.confirmarClave != null) Validaciones.validarConfirmacionClave(it.clave, valor) else null
+            it.copy(confirmarClave = valor, errores = it.errores.copy(confirmarClave = error))
+        }
+    }
+
+    /** Valida en el teléfono y luego llama a POST /auth/recuperar. */
+    fun recuperarClave() {
+        val s = _recuperar.value
+        val errores = RecuperarClaveErrores(
+            correo = Validaciones.validarCorreo(s.correo),
+            rut = Validaciones.validarRut(s.rut),
+            clave = Validaciones.validarClave(s.clave),
+            confirmarClave = Validaciones.validarConfirmacionClave(s.clave, s.confirmarClave)
+        )
+        if (errores.hayErrores()) {
+            _recuperar.update { it.copy(errores = errores) }
+            return
+        }
+        viewModelScope.launch {
+            _recuperar.update { it.copy(cargando = true, errorGeneral = null, mensajeExito = null) }
+            try {
+                val mensaje = usuarioRepository.recuperarClave(s.correo, s.rut, s.clave)
+                _recuperar.value = RecuperarClaveUiState(mensajeExito = mensaje)
+            } catch (e: HttpException) {
+                // 400: el correo y el RUT no coinciden (el mensaje lo envía ms-admin)
+                _recuperar.update { it.copy(cargando = false, errorGeneral = ErroresApi.mensaje(e)) }
+            } catch (e: Exception) {
+                _recuperar.update { it.copy(cargando = false, errorGeneral = ErroresApi.mensaje(e)) }
+            }
+        }
+    }
+
+    fun limpiarRecuperar() {
+        _recuperar.value = RecuperarClaveUiState()
     }
 
     // ======================= CERRAR SESIÓN =======================

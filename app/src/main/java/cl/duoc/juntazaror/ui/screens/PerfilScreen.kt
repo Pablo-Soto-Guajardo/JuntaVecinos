@@ -37,6 +37,8 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material.icons.filled.ManageAccounts
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -184,6 +186,17 @@ fun PerfilScreen(
                                     }
                                 }
                             )
+                        }
+                    }
+
+                    // Privilegio exclusivo del rol ADMINISTRADOR
+                    if (u.rol.puedeGestionarUsuarios) {
+                        FilledTonalButton(
+                            onClick = { mainViewModel.navigateTo(Screen.GestionUsuarios) },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Icon(Icons.Filled.ManageAccounts, contentDescription = null)
+                            Text("  Gestionar usuarios y roles")
                         }
                     }
 

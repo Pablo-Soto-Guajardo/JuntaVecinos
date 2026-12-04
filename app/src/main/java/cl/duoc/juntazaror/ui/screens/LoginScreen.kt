@@ -58,7 +58,8 @@ fun LoginScreen(authViewModel: AuthViewModel, mainViewModel: MainViewModel) {
                 mainViewModel.navigateTo(Screen.Inicio, limpiarPila = true)
             }
         },
-        onRegistrarse = { mainViewModel.navigateTo(Screen.Registro) }
+        onRegistrarse = { mainViewModel.navigateTo(Screen.Registro) },
+        onOlvideClave = { mainViewModel.navigateTo(Screen.RecuperarClave) }
     )
 }
 
@@ -69,7 +70,8 @@ fun FormularioLogin(
     onCorreoChange: (String) -> Unit,
     onClaveChange: (String) -> Unit,
     onIngresar: () -> Unit,
-    onRegistrarse: () -> Unit
+    onRegistrarse: () -> Unit,
+    onOlvideClave: () -> Unit = {}
 ) {
     Scaffold { padding ->
         Box(
@@ -134,6 +136,9 @@ fun FormularioLogin(
                     onClick = onIngresar,
                     icono = Icons.AutoMirrored.Filled.Login
                 )
+                TextButton(onClick = onOlvideClave) {
+                    Text("¿Olvidaste tu contraseña?")
+                }
                 TextButton(onClick = onRegistrarse) {
                     Text("¿No tienes cuenta? Regístrate como vecino/a")
                 }

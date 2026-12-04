@@ -1,10 +1,13 @@
 package cl.duoc.juntazaror.data.remote
 
 import cl.duoc.juntazaror.data.remote.dto.ActualizarUsuarioRequest
+import cl.duoc.juntazaror.data.remote.dto.CambiarRolRequest
 import cl.duoc.juntazaror.data.remote.dto.DependenciaDto
 import cl.duoc.juntazaror.data.remote.dto.EstadoRequest
 import cl.duoc.juntazaror.data.remote.dto.LoginRequest
 import cl.duoc.juntazaror.data.remote.dto.LoginResponse
+import cl.duoc.juntazaror.data.remote.dto.MensajeResponse
+import cl.duoc.juntazaror.data.remote.dto.RecuperarClaveRequest
 import cl.duoc.juntazaror.data.remote.dto.MovimientoDto
 import cl.duoc.juntazaror.data.remote.dto.RegistroRequest
 import cl.duoc.juntazaror.data.remote.dto.ReservaDto
@@ -32,6 +35,21 @@ interface ApiService {
 
     @POST("auth/register")
     suspend fun registrar(@Body datos: RegistroRequest): LoginResponse
+
+    // Público: recuperación de contraseña con correo + RUT
+    @POST("auth/recuperar")
+    suspend fun recuperarClave(@Body datos: RecuperarClaveRequest): MensajeResponse
+
+    // Solo ADMINISTRADOR (el servidor responde 403 a los demás roles)
+    @GET("usuarios")
+    suspend fun listarUsuarios(@Header("Authorization") token: String): List<UsuarioDto>
+
+    @PUT("usuarios/{id}/rol")
+    suspend fun cambiarRol(
+        @Header("Authorization") token: String,
+        @Path("id") id: Long,
+        @Body datos: CambiarRolRequest
+    ): UsuarioDto
 
     @PUT("usuarios/{id}")
     suspend fun actualizarUsuario(

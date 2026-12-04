@@ -46,7 +46,9 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import cl.duoc.juntazaror.ui.screens.LoginScreen
+import cl.duoc.juntazaror.ui.screens.GestionUsuariosScreen
 import cl.duoc.juntazaror.ui.screens.PerfilScreen
+import cl.duoc.juntazaror.ui.screens.RecuperarClaveScreen
 import cl.duoc.juntazaror.ui.screens.RegistroScreen
 import cl.duoc.juntazaror.ui.screens.SplashScreen
 import cl.duoc.juntazaror.ui.screens.finanzas.DetalleMovimientoScreen
@@ -59,8 +61,10 @@ import cl.duoc.juntazaror.ui.screens.reservas.ReservasScreen
 import cl.duoc.juntazaror.ui.utils.esPantallaAncha
 import cl.duoc.juntazaror.utils.NotificacionHelper
 import cl.duoc.juntazaror.viewmodel.AuthViewModel
+import cl.duoc.juntazaror.viewmodel.ClimaViewModel
 import cl.duoc.juntazaror.viewmodel.DependenciaViewModel
 import cl.duoc.juntazaror.viewmodel.FinanzasViewModel
+import cl.duoc.juntazaror.viewmodel.GestionUsuariosViewModel
 import cl.duoc.juntazaror.viewmodel.MainViewModel
 import cl.duoc.juntazaror.viewmodel.PerfilViewModel
 import cl.duoc.juntazaror.viewmodel.ReservaViewModel
@@ -97,6 +101,8 @@ fun AppNavigation() {
     val reservaViewModel: ReservaViewModel = viewModel()
     val finanzasViewModel: FinanzasViewModel = viewModel()
     val perfilViewModel: PerfilViewModel = viewModel()
+    // API externa (Open-Meteo): un solo ViewModel compartido por Inicio y el formulario de reserva
+    val climaViewModel: ClimaViewModel = viewModel()
 
     // ----- Ejecuta los eventos de navegación emitidos por el ViewModel -----
     LaunchedEffect(Unit) {
@@ -200,12 +206,15 @@ fun AppNavigation() {
                 composable(Screen.Splash.route) { SplashScreen(authViewModel, mainViewModel) }
                 composable(Screen.Login.route) { LoginScreen(authViewModel, mainViewModel) }
                 composable(Screen.Registro.route) { RegistroScreen(authViewModel, mainViewModel) }
+                composable(Screen.RecuperarClave.route) { RecuperarClaveScreen(authViewModel, mainViewModel) }
 
                 composable(Screen.Inicio.route) {
-                    InicioScreen(reservaViewModel, finanzasViewModel, mainViewModel)
+                    InicioScreen(reservaViewModel, finanzasViewModel, climaViewModel, mainViewModel)
                 }
                 composable(Screen.Reservas.route) { ReservasScreen(reservaViewModel, mainViewModel) }
-                composable(Screen.NuevaReserva.route) { NuevaReservaScreen(reservaViewModel, mainViewModel) }
+                composable(Screen.NuevaReserva.route) {
+                    NuevaReservaScreen(reservaViewModel, climaViewModel, mainViewModel)
+                }
                 composable(Screen.Dependencias.route) {
                     // Guía 14: pantalla que consume la API REST
                     val dependenciaViewModel: DependenciaViewModel = viewModel()
@@ -221,6 +230,11 @@ fun AppNavigation() {
                     DetalleMovimientoScreen(id, finanzasViewModel, mainViewModel)
                 }
                 composable(Screen.Perfil.route) { PerfilScreen(perfilViewModel, authViewModel, mainViewModel) }
+                composable(Screen.GestionUsuarios.route) {
+                    // Solo ADMINISTRADOR: lista de usuarios y cambio de rol
+                    val gestionUsuariosViewModel: GestionUsuariosViewModel = viewModel()
+                    GestionUsuariosScreen(gestionUsuariosViewModel, mainViewModel)
+                }
             }
         }
     }
