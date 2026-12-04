@@ -15,6 +15,7 @@ import androidx.compose.runtime.collectAsState
 import cl.duoc.juntazaror.navigation.Screen
 import cl.duoc.juntazaror.ui.components.PantallaConBarra
 import cl.duoc.juntazaror.ui.utils.obtenerWindowSizeClass
+import cl.duoc.juntazaror.viewmodel.ClimaViewModel
 import cl.duoc.juntazaror.viewmodel.FinanzasViewModel
 import cl.duoc.juntazaror.viewmodel.MainViewModel
 import cl.duoc.juntazaror.viewmodel.ReservaViewModel
@@ -24,7 +25,9 @@ data class AccionesInicio(
     val onNuevaReserva: () -> Unit = {},
     val onNuevoMovimiento: () -> Unit = {},
     val onVerReservas: () -> Unit = {},
-    val onVerFinanzas: () -> Unit = {}
+    val onVerFinanzas: () -> Unit = {},
+    val onGestionarUsuarios: () -> Unit = {},
+    val onReintentarClima: () -> Unit = {}
 )
 
 /**
@@ -35,8 +38,10 @@ data class AccionesInicio(
 fun InicioScreen(
     reservaViewModel: ReservaViewModel,
     finanzasViewModel: FinanzasViewModel,
+    climaViewModel: ClimaViewModel,
     mainViewModel: MainViewModel
 ) {
+    val clima by climaViewModel.estado.collectAsState()
     val usuario by reservaViewModel.usuario.collectAsState()
     val resumen by finanzasViewModel.resumen.collectAsState()
     val proximas by reservaViewModel.proximasConfirmadas.collectAsState()
@@ -59,7 +64,9 @@ fun InicioScreen(
             mainViewModel.navigateTo(Screen.NuevoMovimiento)
         },
         onVerReservas = { mainViewModel.navegarPestana(Screen.Reservas) },
-        onVerFinanzas = { mainViewModel.navegarPestana(Screen.Finanzas) }
+        onVerFinanzas = { mainViewModel.navegarPestana(Screen.Finanzas) },
+        onGestionarUsuarios = { mainViewModel.navigateTo(Screen.GestionUsuarios) },
+        onReintentarClima = { climaViewModel.cargarPronostico() }
     )
 
     PantallaConBarra(titulo = "Inicio", insetsContenido = WindowInsets(0)) { padding ->
@@ -69,11 +76,11 @@ fun InicioScreen(
         } else when (windowSizeClass.widthSizeClass) {
             WindowWidthSizeClass.Compact -> InicioCompacto(
                 nombre = u.nombre, rol = u.rol, resumen = resumen, proximas = proximas,
-                pendientes = pendientes, acciones = acciones, modifier = Modifier.padding(padding)
+                pendientes = pendientes, clima = clima, acciones = acciones, modifier = Modifier.padding(padding)
             )
             else -> InicioExpandido(
                 nombre = u.nombre, rol = u.rol, resumen = resumen, proximas = proximas,
-                pendientes = pendientes, acciones = acciones, modifier = Modifier.padding(padding)
+                pendientes = pendientes, clima = clima, acciones = acciones, modifier = Modifier.padding(padding)
             )
         }
     }

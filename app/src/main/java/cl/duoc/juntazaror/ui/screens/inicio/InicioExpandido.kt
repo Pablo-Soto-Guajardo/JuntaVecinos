@@ -14,8 +14,10 @@ import androidx.compose.ui.unit.dp
 import cl.duoc.juntazaror.data.model.Reserva
 import cl.duoc.juntazaror.data.model.ResumenFinanciero
 import cl.duoc.juntazaror.data.model.Rol
+import cl.duoc.juntazaror.ui.components.TarjetaClima
 import cl.duoc.juntazaror.ui.components.TarjetaResumenFinanciero
 import cl.duoc.juntazaror.ui.theme.JuntaZarorTheme
+import cl.duoc.juntazaror.viewmodel.ClimaUiState
 
 /**
  * Diseño para pantallas anchas (teléfono horizontal / tablet):
@@ -30,6 +32,7 @@ fun InicioExpandido(
     resumen: ResumenFinanciero,
     proximas: List<Reserva>,
     pendientes: Int,
+    clima: ClimaUiState,
     acciones: AccionesInicio,
     modifier: Modifier = Modifier
 ) {
@@ -52,8 +55,11 @@ fun InicioExpandido(
         Column(
             modifier = Modifier
                 .weight(1f)
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            // API externa (Open-Meteo): clima de Cerrillos para planificar arriendos
+            TarjetaClima(clima, acciones.onReintentarClima)
             TarjetaProximasReservas(proximas, acciones.onVerReservas)
         }
     }
@@ -66,7 +72,7 @@ private fun PreviewInicioExpandido() {
         InicioExpandido(
             nombre = "Jorge Muñoz", rol = Rol.DIRECTIVA,
             resumen = ResumenFinanciero(155000, 61400), proximas = reservasDemo,
-            pendientes = 2, acciones = AccionesInicio()
+            pendientes = 2, clima = ClimaUiState.Cargando, acciones = AccionesInicio()
         )
     }
 }

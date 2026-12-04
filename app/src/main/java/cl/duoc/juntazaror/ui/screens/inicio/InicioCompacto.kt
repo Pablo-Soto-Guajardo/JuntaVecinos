@@ -16,8 +16,10 @@ import cl.duoc.juntazaror.data.model.EstadoReserva
 import cl.duoc.juntazaror.data.model.Reserva
 import cl.duoc.juntazaror.data.model.ResumenFinanciero
 import cl.duoc.juntazaror.data.model.Rol
+import cl.duoc.juntazaror.ui.components.TarjetaClima
 import cl.duoc.juntazaror.ui.components.TarjetaResumenFinanciero
 import cl.duoc.juntazaror.ui.theme.JuntaZarorTheme
+import cl.duoc.juntazaror.viewmodel.ClimaUiState
 import java.time.LocalDate
 
 /** Diseño para teléfonos en vertical: todo en UNA columna con scroll. */
@@ -28,6 +30,7 @@ fun InicioCompacto(
     resumen: ResumenFinanciero,
     proximas: List<Reserva>,
     pendientes: Int,
+    clima: ClimaUiState,
     acciones: AccionesInicio,
     modifier: Modifier = Modifier
 ) {
@@ -41,6 +44,8 @@ fun InicioCompacto(
         TarjetaBienvenida(nombre, rol, pendientes, acciones.onVerReservas)
         TarjetaResumenFinanciero(resumen)
         AccesosRapidos(rol, acciones)
+        // API externa (Open-Meteo): clima de Cerrillos para planificar arriendos
+        TarjetaClima(clima, acciones.onReintentarClima)
         TarjetaProximasReservas(proximas, acciones.onVerReservas)
     }
 }
@@ -62,7 +67,7 @@ private fun PreviewInicioCompacto() {
         InicioCompacto(
             nombre = "Camila Rojas", rol = Rol.VECINO,
             resumen = ResumenFinanciero(155000, 61400), proximas = reservasDemo,
-            pendientes = 0, acciones = AccionesInicio()
+            pendientes = 0, clima = ClimaUiState.Cargando, acciones = AccionesInicio()
         )
     }
 }

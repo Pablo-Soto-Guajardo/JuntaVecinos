@@ -46,15 +46,22 @@ import cl.duoc.juntazaror.ui.components.CampoTextoValidado
 import cl.duoc.juntazaror.ui.components.MensajeError
 import cl.duoc.juntazaror.ui.components.PantallaConBarra
 import cl.duoc.juntazaror.ui.components.SelectorDesplegable
+import cl.duoc.juntazaror.ui.components.TarjetaPronosticoReserva
 import cl.duoc.juntazaror.utils.Formatos
 import cl.duoc.juntazaror.utils.Validaciones
+import cl.duoc.juntazaror.viewmodel.ClimaViewModel
 import cl.duoc.juntazaror.viewmodel.MainViewModel
 import cl.duoc.juntazaror.viewmodel.ReservaViewModel
 
 /** Formulario para solicitar el arriendo de una dependencia comunitaria. */
 @Composable
-fun NuevaReservaScreen(reservaViewModel: ReservaViewModel, mainViewModel: MainViewModel) {
+fun NuevaReservaScreen(
+    reservaViewModel: ReservaViewModel,
+    climaViewModel: ClimaViewModel,
+    mainViewModel: MainViewModel
+) {
     val form by reservaViewModel.form.collectAsState()
+    val clima by climaViewModel.estado.collectAsState()
     val ocupados by reservaViewModel.bloquesOcupados.collectAsState()
     val foco = LocalFocusManager.current
 
@@ -106,6 +113,23 @@ fun NuevaReservaScreen(reservaViewModel: ReservaViewModel, mainViewModel: MainVi
                     error = form.errores.fecha,
                     textoAyuda = "Hasta ${Validaciones.DIAS_MAXIMOS_ANTICIPACION} días de anticipación"
                 )
+
+                // API externa (Open-Meteo): pronóstico del día elegido + recomendación según la dependencia
+                AnimatedVisibility(
+                    visible = form.fecha != null,
+                    enter = expandVertically() + fadeIn(),
+                    exit = shrinkVertically() + fadeOut()
+                ) {
+                    form.fecha?.let { fecha ->
+                        TarjetaPronosticoReserva(
+                            estado = clima,
+                            fecha = fecha,
+                            pronostico = climaViewModel.pronosticoPara(fecha),
+                            dependencia = form.dependencia,
+                            modifier = Modifier.padding(bottom = 8.dp)
+                        )
+                    }
+                }
 
                 // Los bloques ocupados aparecen deshabilitados: se previene la doble reserva
                 val disponibles = BloqueHorario.entries.size - ocupados.size
